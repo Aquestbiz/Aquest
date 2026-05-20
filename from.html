@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wedding Portal Configurator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono for Tech Style -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            black: '#030712',
+                            dark: '#0b0f19',
+                            darker: '#070a13',
+                            blue: '#06b6d4',      // Cyan-500
+                            blueHover: '#0891b2', // Cyan-600
+                            green: '#10b981',     // Emerald-500
+                            greenHover: '#059669',// Emerald-600
+                            gray: '#1f2937'
+                        }
+                    },
+                    boxShadow: {
+                        'neon-blue': '0 0 15px rgba(6, 182, 212, 0.35)',
+                        'neon-green': '0 0 15px rgba(16, 185, 129, 0.35)',
+                        'neon-dual': '0 0 25px rgba(6, 182, 212, 0.15), 0 0 25px rgba(16, 185, 129, 0.15)',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #070a13;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 10px;
+            border: 1px solid #06b6d4;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #06b6d4;
+        }
+        .glass-panel {
+            background: rgba(11, 15, 25, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(6, 182, 212, 0.15);
+        }
+        .neon-border-blue:focus-within {
+            border-color: #06b6d4;
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+        }
+        .neon-border-green:focus-within {
+            border-color: #10b981;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+        }
+        .pulse-fast {
+            animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .4; }
+        }
+    </style>
+</head>
+<body class="bg-cyber-black font-sans min-h-screen text-slate-100 antialiased selection:bg-cyber-blue/30 selection:text-cyber-blue">
+
+    <!-- Cyberpunk Header -->
+    <div class="relative overflow-hidden py-12 md:py-16 text-center border-b border-cyber-blue/20 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyber-blue/10 via-cyber-black to-transparent">
+        <div class="absolute inset-0 opacity-10 pointer-events-none bg-[linear-gradient(to_right,#1f2937_1px,transparent_1px),linear-gradient(to_bottom,#1f2937_1px,transparent_1px)] bg-[size:4rem_4rem]"></div>
+        <div class="max-w-3xl mx-auto px-4 relative z-10">
+            <span class="inline-block px-4 py-1.5 rounded-full text-xs font-mono font-bold bg-cyber-blue/10 text-cyber-blue tracking-widest uppercase mb-4 border border-cyber-blue/30 shadow-neon-blue">
+                <span class="inline-block w-2 h-2 rounded-full bg-cyber-blue mr-2 pulse-fast"></span>ONLINE ENGINE V2.0
+            </span>
+            <h1 class="text-4xl md:text-5xl font-mono font-bold tracking-tight text-white leading-tight mb-3">
+                WIDGET CONFIGURATOR <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyber-blue to-cyber-green">PORTAL</span>
+            </h1>
+            <p class="text-slate-400 max-w-lg mx-auto text-sm md:text-base font-mono">
+                [Sistem Pengisian Data Undangan Digital] <br>
+                Silakan isi instruksi di bawah. Data otomatis diteruskan menuju WhatsApp pengembang.
+            </p>
+        </div>
+    </div>
+
+    <!-- Main Grid Container -->
+    <div class="max-w-7xl mx-auto px-4 py-10 lg:py-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Left Side: Form Wizard -->
+            <div class="lg:col-span-7 space-y-8">
+                <form id="weddingForm" class="space-y-6" onsubmit="handleSubmit(event)">
+                    
+                    <!-- Section 1: Profil Mempelai (Blue Accent) -->
+                    <div class="glass-panel p-6 md:p-8 rounded-2xl shadow-sm hover:shadow-neon-blue transition-all duration-300">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-10 h-10 rounded-xl bg-cyber-blue/10 border border-cyber-blue/30 flex items-center justify-center text-cyber-blue shadow-neon-blue">
+                                <i class="fa-solid fa-users-rectangle text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-mono font-bold text-cyber-blue">01 // PROFIL MEMPELAI</h3>
+                                <p class="text-xs text-slate-400">Tentukan informasi identitas dasar pasangan</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div class="neon-border-blue border border-slate-800 rounded-xl bg-cyber-dark/80 p-1 transition-all">
+                                <label class="block text-[10px] font-mono font-bold text-cyber-blue uppercase tracking-widest px-3 pt-2" for="mempelaiPria">
+                                    <i class="fa-solid fa-mars mr-1.5 text-cyber-blue"></i> Nama Mempelai Pria
+                                </label>
+                                <input type="text" id="mempelaiPria" required
+                                    class="w-full bg-transparent px-3 pb-2 pt-1 border-none focus:outline-none focus:ring-0 text-sm text-white placeholder-slate-600"
+                                    placeholder="Contoh: Muhammad Akbar, S.T.">
+                            </div>
+                            <div class="neon-border-blue border border-slate-800 rounded-xl bg-cyber-dark/80 p-1 transition-all">
+                                <label class="block text-[10px] font-mono font-bold text-cyber-blue uppercase tracking-widest px-3 pt-2" for="mempelaiWanita">
+                                    <i class="fa-solid fa-venus mr-1.5 text-cyber-blue"></i> Nama Mempelai Wanita
+                                </label>
+                                <input type="text" id="mempelaiWanita" required
+                                    class="w-full bg-transparent px-3 pb-2 pt-1 border-none focus:outline-none focus:ring-0 text-sm text-white placeholder-slate-600"
+                                    placeholder="Contoh: Amanda Shafira, S.Kom.">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Waktu & Tanggal Acara (Green Accent) -->
+                    <div class="glass-panel p-6 md:p-8 rounded-2xl shadow-sm hover:shadow-neon-green transition-all duration-300">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-10 h-10 rounded-xl bg-cyber-green/10 border border-cyber-green/30 flex items-center justify-center text-cyber-green shadow-neon-green">
+                                <i class="fa-solid fa-clock text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-mono font-bold text-cyber-green">02 // JADWAL & ACARA</h3>
+                                <p class="text-xs text-slate-400">Konfigurasi waktu pelaksanaan seremonial</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            <div class="md:col-span-3 neon-border-green border border-slate-800 rounded-xl bg-cyber-dark/80 p-1 transition-all">
+                                <label class="block text-[10px] font-mono font-bold text-cyber-green uppercase tracking-widest px-3 pt-2" for="tanggalAcara">
+                                    Tanggal Akad & Resepsi
+                                </label>
+                                <input type="date" id="tanggalAcara" required
+                                    class="w-full bg-transparent px-3 pb-2 pt-1 border-none focus:outline-none focus:ring-0 text-sm text-cyber-green [color-scheme:dark]">
+                            </div>
+                            <div class="neon-border-green border border-slate-800 rounded-xl bg-cyber-dark/80 p-1 transition-all">
+                                <label class="block text-[10px] font-mono font-bold text-cyber-green uppercase tracking-widest px-3 pt-2" for="waktuAkad">
+                                    Waktu Akad
+                                </label>
+                                <input type="time" id="waktuAkad" required
+                                    class="w-full bg-transparent px-3 pb-2 pt-1 border-none focus:outline-none focus:ring-0 text-sm text-white [color-scheme:dark]">
+                                <span class="text-[9px] text-slate-500 font-mono px-3 pb-1 block">Rekomendasi: 08:00</span>
+                            </div>
+                            <div class="neon-border-green border border-slate-800 rounded-xl bg-cyber-dark/80 p-1 transition-all">
+                                <label class="block text-[10px] font-mono font-bold text-cyber-green uppercase tracking-widest px-3 pt-2" for="waktuResepsi">
+                                    Waktu Resepsi
+                                </label>
+                                <input type="time" id="waktuResepsi" required
+                                    class="w-full bg-transparent px-3 pb-2 pt-1 border-none focus:outline-none focus:ring-0 text-sm text-white [color-scheme:dark]">
+                                <span class="text-[9px] text-slate-500 font-mono px-3 pb-1 block">Rekomendasi: 11:00</span>
+                            </div>
+                            <div class="neon-border-green border border-slate-800 rounded-xl bg-cyber-dark/80 p-1 transition-all">
+                                <label class="block text-[10px] font-mono font-bold text-cyber-green uppercase tracking-widest px-3 pt-2" for="zonaWaktu">
+                                    Zona Waktu
+                                </label>
+                                <select id="zonaWaktu" class="w-full bg-cyber-dark px-3 pb-2 pt-1 border-none focus:outline-none focus:ring-0 text-sm text-white">
+                                    <option value="WIB">WIB (Barat)</option>
+                                    <option value="WITA">WITA (Tengah)</option>
+                                    <option value="WIT">WIT (Timur)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Fitur & Menu Undangan (Blue/Green Mix Toggle Panel) -->
+                    <div class="glass-panel p-6 md:p-8 rounded-2xl shadow-sm hover:shadow-neon-blue transition-all duration-300">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-10 h-10 rounded-xl bg-cyber-blue/10 border border-cyber-blue/30 flex items-center justify-center text-cyber-blue shadow-neon-blue">
+                                <i class="fa-solid fa-gears text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-mono font-bold text-cyber-blue">03 // FITUR UTAMA & HALAMAN</h3>
+                                <p class="text-xs text-slate-400">Pilih modul widget fungsional yang diaktifkan</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <!-- Toggle: Nama Tamu -->
+                            <div class="flex items-center justify-between p-4 rounded-xl bg-cyber-darker/60 border border-slate-800 hover:border-cyber-blue/40 transition-all">
+                                <div class="flex gap-3">
+                                    <span class="text-cyber-blue mt-0.5"><i class="fa-solid fa-id-card-clip"></i></span>
+                                    <div>
+                                        <h4 class="text-sm font-mono font-semibold text-slate-200">Nama Tamu Undangan</h4>
+                                        <p class="text-[11px] text-slate-500">Kustomisasi dinamis nama penerima pada link undangan.</p>
+                                    </div>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="menuNamaTamu" class="sr-only peer" checked>
+                                    <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-cyber-black after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-600 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyber-blue"></div>
+                                </label>
+                            </div>
+
+                            <!-- Toggle: Countdown Timer -->
+                            <div class="flex items-center justify-between p-4 rounded-xl bg-cyber-darker/60 border border-slate-800 hover:border-cyber-blue/40 transition-all">
+                                <div class="flex gap-3">
+                                    <span class="text-cyber-blue mt-0.5"><i class="fa-solid fa-hourglass-half"></i></span>
+                                    <div>
+                                        <h4 class="text-sm font-mono font-semibold text-slate-200">Countdown Timer</h4>
+                                        <p class="text-[11px] text-slate-500">Hitung mundur otomatis berpresisi tinggi ke tanggal akad.</p>
+                                    </div>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="menuCountdown" class="sr-only peer" checked>
+                                    <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-cyber-black after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-600 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyber-blue"></div>
+                                </label>
+                            </div>
+
+                            <!-- Toggle: RSVP -->
+                            <div class="flex items-center justify-between p-4 rounded-xl bg-cyber-darker/60 border border-slate-800 hover:border-cyber-blue/40 transition-all">
+                                <div class="flex gap-3">
+                                    <span class="text-cyber-blue mt-0.5"><i class="fa-solid fa-envelope-open-text"></i></span>
+                                    <div>
+                                        <h4 class="text-sm font-mono font-semibold text-slate-200">Form RSVP / Konfirmasi Kehadiran</h4>
+                                        <p class="text-[11px] text-slate-500">Formulir interaktif respons tamu langsung ke sistem.</p>
+                                    </div>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="menuRsvp" class="sr-only peer" checked>
+                                    <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-cyber-black after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-600 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyber-blue"></div>
+                                </label>
+                            </div>
+
+                            <!-- Toggle: Ucapan Tamu -->
+                            <div class="flex items-center justify-between p-4 rounded-xl bg-cyber-darker/60 border border-slate-800 hover:border-cyber-blue/40 transition-all">
+                                <div class="flex gap-3">
+                                    <span class="text-cyber-blue mt-0.5"><i class="fa-solid fa-comments"></i></span>
+                                    <div>
+                                        <h4 class="text-sm font-mono font-semibold text-slate-200">Kolom Ucapan Tamu Undangan</h4>
+                                        <p class="text-[11px] text-slate-500">Mengaktifkan buku tamu ucapan digital dari kerabat.</p>
+                                    </div>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="menuUcapan" class="sr-only peer" checked>
+                                    <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-cyber-black after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-600 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyber-blue"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: File & Media Assets (Cyber Dark Drag & Drop Dropzones) -->
+                    <div class="glass-panel p-6 md:p-8 rounded-2xl shadow-sm hover:shadow-neon-green transition-all duration-300">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-10 h-10 rounded-xl bg-cyber-green/10 border border-cyber-green/30 flex items-center justify-center text-cyber-green shadow-neon-green">
+                                <i class="fa-solid fa-photo-film text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-mono font-bold text-cyber-green">04 // SIMULASI UPLOAD MEDIA</h3>
+                                <p class="text-xs text-slate-400">Unggah berkas untuk validasi struktur data visual</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <!-- Hero Image Input -->
+                            <div>
+                                <label class="block text-xs font-mono font-bold text-cyber-green uppercase tracking-widest mb-2">
+                                    [Hero Image] Cover Utama Undangan
+                                </label>
+                                <div class="relative group border border-dashed border-slate-700 hover:border-cyber-green rounded-xl p-5 text-center transition-all bg-cyber-darker/60 cursor-pointer">
+                                    <input type="file" id="heroImage" accept="image/*" onchange="previewHeroImage(event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                                    <div class="space-y-2 pointer-events-none" id="heroPlaceholder">
+                                        <i class="fa-regular fa-image text-3xl text-slate-600 group-hover:text-cyber-green transition-colors"></i>
+                                        <p class="text-xs text-slate-300 font-mono">PILIH FILE CITRA / GAMBAR</p>
+                                        <p class="text-[9px] text-slate-500">Maks. 5MB format PNG / JPG</p>
+                                    </div>
+                                    <div id="heroPreviewContainer" class="hidden relative rounded-xl overflow-hidden max-h-48 border border-cyber-green/30">
+                                        <img id="heroPreview" class="w-full h-48 object-cover object-center" src="" alt="Hero preview">
+                                        <button type="button" onclick="removeHeroImage(event)" class="absolute top-2 right-2 bg-red-600 text-white rounded-md p-1.5 text-xs hover:bg-red-700 z-20 shadow-lg">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Backsound Input -->
+                            <div>
+                                <label class="block text-xs font-mono font-bold text-cyber-green uppercase tracking-widest mb-2">
+                                    [Backsound MP3] Musik Pengiring
+                                </label>
+                                <div class="relative group border border-dashed border-slate-700 hover:border-cyber-green rounded-xl p-5 text-center transition-all bg-cyber-darker/60 cursor-pointer">
+                                    <input type="file" id="backsound" accept="audio/mp3, audio/mpeg" onchange="handleAudioUpload(event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                                    <div class="space-y-2 pointer-events-none" id="audioPlaceholder">
+                                        <i class="fa-solid fa-music text-3xl text-slate-600 group-hover:text-cyber-green transition-colors"></i>
+                                        <p class="text-xs text-slate-300 font-mono">UNGGAH AUDIO (.MP3)</p>
+                                        <p class="text-[9px] text-slate-500">Lagu instrumen romantis pilihan</p>
+                                    </div>
+                                    <div id="audioPreviewContainer" class="hidden flex items-center justify-between bg-cyber-dark p-3 rounded-xl border border-cyber-green/30">
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-8 h-8 rounded-lg bg-cyber-green/20 flex items-center justify-center text-cyber-green animate-[spin_4s_linear_infinite]">
+                                                <i class="fa-solid fa-compact-disc"></i>
+                                            </span>
+                                            <div class="text-left">
+                                                <p id="audioName" class="text-xs font-mono font-semibold text-slate-200 truncate max-w-[200px]">lagu.mp3</p>
+                                                <p id="audioSize" class="text-[10px] text-slate-500 font-mono">0.0 MB</p>
+                                            </div>
+                                        </div>
+                                        <button type="button" onclick="removeAudio(event)" class="text-slate-500 hover:text-red-500 p-1">
+                                            <i class="fa-solid fa-circle-xmark"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Gallery Moments -->
+                            <div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="block text-xs font-mono font-bold text-cyber-green uppercase tracking-widest">
+                                        [Gallery Moment] Maksimal 6 Foto
+                                    </label>
+                                    <span id="galleryCounter" class="text-[10px] bg-cyber-green/10 text-cyber-green border border-cyber-green/30 font-mono font-bold px-2 py-0.5 rounded-full">0 / 6 INDEX</span>
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="galleryGrid">
+                                    <!-- Gallery Input Button -->
+                                    <div id="galleryUploadBtn" class="relative group border border-dashed border-slate-700 hover:border-cyber-green rounded-xl p-4 text-center transition-all bg-cyber-darker/60 cursor-pointer h-24 flex flex-col items-center justify-center">
+                                        <input type="file" id="gallery" accept="image/*" multiple onchange="handleGalleryUpload(event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                                        <i class="fa-solid fa-plus text-xl text-slate-500 group-hover:text-cyber-green transition-colors"></i>
+                                        <span class="text-[10px] text-slate-400 font-mono mt-1">TAMBAH FOTO</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 5: Kado Digital (Blue Accent Inputs) -->
+                    <div class="glass-panel p-6 md:p-8 rounded-2xl shadow-sm hover:shadow-neon-blue transition-all duration-300">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-10 h-10 rounded-xl bg-cyber-blue/10 border border-cyber-blue/30 flex items-center justify-center text-cyber-blue shadow-neon-blue">
+                                <i class="fa-solid fa-wallet text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-mono font-bold text-cyber-blue">05 // KADO DIGITAL</h3>
+                                <p class="text-xs text-slate-400">Kelola detail rekening transfer hadiah tamu undangan</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            <div class="neon-border-blue border border-slate-800 rounded-xl bg-cyber-dark/80 p-1 transition-all">
+                                <label class="block text-[10px] font-mono font-bold text-cyber-blue uppercase tracking-widest px-3 pt-2" for="namaBank">
+                                    Nama Bank / E-Wallet
+                                </label>
+                                <input type="text" id="namaBank" 
+                                    class="w-full bg-transparent px-3 pb-2 pt-1 border-none focus:outline-none focus:ring-0 text-sm text-white placeholder-slate-600"
+                                    placeholder="Contoh: BCA / Mandiri / OVO">
+                            </div>
+                            <div class="neon-border-blue border border-slate-800 rounded-xl bg-cyber-dark/80 p-1 transition-all">
+                                <label class="block text-[10px] font-mono font-bold text-cyber-blue uppercase tracking-widest px-3 pt-2" for="noRekening">
+                                    Nomor Rekening / HP
+                                </label>
+                                <input type="text" id="noRekening" 
+                                    class="w-full bg-transparent px-3 pb-2 pt-1 border-none focus:outline-none focus:ring-0 text-sm text-white placeholder-slate-600"
+                                    placeholder="Contoh: 8220011xxx">
+                            </div>
+                            <div class="neon-border-blue border border-slate-800 rounded-xl bg-cyber-dark/80 p-1 transition-all">
+                                <label class="block text-[10px] font-mono font-bold text-cyber-blue uppercase tracking-widest px-3 pt-2" for="namaPemilik">
+                                    Nama Pemilik
+                                </label>
+                                <input type="text" id="namaPemilik" 
+                                    class="w-full bg-transparent px-3 pb-2 pt-1 border-none focus:outline-none focus:ring-0 text-sm text-white placeholder-slate-600"
+                                    placeholder="Contoh: Amanda Shafira">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- System Advisory Notice -->
+                    <div class="bg-cyber-blue/5 border border-cyber-blue/20 p-4 rounded-xl flex gap-3 text-slate-300">
+                        <i class="fa-solid fa-triangle-exclamation text-cyber-blue text-lg mt-0.5"></i>
+                        <div class="font-mono text-[11px] leading-relaxed">
+                            <strong>SYSTEM NOTICE:</strong> File gambar asli dan berkas biner MP3 tidak dapat terkirim penuh di dalam payload chat WhatsApp. Setelah tombol kirim diklik, mohon lampirkan ulang file asli secara manual pada ruang obrolan Anda bersama Developer.
+                        </div>
+                    </div>
+
+                    <!-- Action Submit Button -->
+                    <div>
+                        <button type="submit" class="w-full bg-gradient-to-r from-cyber-blue to-cyber-green text-black font-mono font-bold py-4 rounded-xl hover:opacity-90 shadow-neon-dual transition-all transform hover:-translate-y-0.5 active:translate-y-0 duration-300 flex items-center justify-center gap-2 text-sm cursor-pointer">
+                            <i class="fa-brands fa-whatsapp text-xl"></i>
+                            KIRIM DATA KE WHATSAPP DEVELOPER
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right Side: Real-Time Tech WhatsApp Message Preview -->
+            <div class="lg:col-span-5 lg:sticky lg:top-8 space-y-6">
+                <div class="glass-panel p-6 rounded-2xl shadow-sm border border-cyber-blue/10">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-cyber-green pulse-fast"></span>
+                            <span class="text-xs font-mono font-bold text-cyber-green tracking-widest">LIVE DATA STREAMS</span>
+                        </div>
+                        <button onclick="copyFormText()" class="text-xs font-mono text-cyber-blue hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer">
+                            <i class="fa-solid fa-terminal"></i> COPY SOURCE
+                        </button>
+                    </div>
+
+                    <!-- Tech Style Terminal Box -->
+                    <div class="bg-black/90 rounded-xl p-4 border border-slate-800 relative">
+                        <!-- Simulated Command Line prompt decoration -->
+                        <div class="absolute right-3 top-3 font-mono text-[9px] text-slate-700">RAW_PAYLOAD</div>
+                        
+                        <div class="font-mono text-xs leading-relaxed max-h-[500px] overflow-y-auto custom-scrollbar" id="whatsappPreview">
+                            <!-- Live text updates from Javascript here -->
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 flex items-center gap-2.5 px-1 font-mono text-[10px] text-slate-500 leading-normal">
+                        <i class="fa-solid fa-network-wired text-cyber-blue"></i>
+                        <p>Format terminal di atas mewakili string paket mentah yang akan mendarat di WhatsApp.</p>
+                    </div>
+                </div>
+
+                <!-- Developer Contact Card Info -->
+                <div class="bg-gradient-to-br from-cyber-dark to-black border border-slate-800 p-6 rounded-2xl shadow-md relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-cyber-blue/5 rounded-full blur-xl"></div>
+                    <div class="flex items-start gap-4">
+                        <div class="p-3 bg-cyber-blue/10 rounded-xl border border-cyber-blue/20">
+                            <i class="fa-solid fa-code text-xl text-cyber-blue"></i>
+                        </div>
+                        <div class="font-mono">
+                            <h4 class="font-bold text-sm text-white">DEVELOPER NODE IDENT</h4>
+                            <p class="text-[10px] text-slate-400 mt-1 mb-3">Tujuan Pengiriman Paket Data Form:</p>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyber-blue/10 text-cyber-blue text-xs font-bold border border-cyber-blue/30">
+                                <i class="fa-solid fa-user-gear"></i> +62 817-7999-3104
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Success Notification (Custom Toast) -->
+    <div id="successToast" class="fixed bottom-8 right-8 z-50 transform translate-y-24 opacity-0 transition-all duration-300 max-w-sm w-full bg-cyber-dark border border-cyber-green/50 shadow-neon-green rounded-xl p-4 flex items-start gap-3 pointer-events-none">
+        <div class="p-1.5 bg-cyber-green/10 border border-cyber-green/30 rounded text-cyber-green">
+            <i class="fa-solid fa-square-check"></i>
+        </div>
+        <div class="font-mono">
+            <h5 class="font-bold text-xs text-cyber-green">PAYLOAD BERHASIL DISALIN!</h5>
+            <p class="text-[10px] text-slate-400 mt-1">Data tersimpan di clipboard siap dipaste manual.</p>
+        </div>
+    </div>
+
+    <script>
+        // Global Array state to hold files & metadata
+        let uploadedHero = null;
+        let uploadedAudio = null;
+        let uploadedGallery = [];
+
+        // Dynamic State Listeners for Real-time Preview updates
+        const inputsToListen = [
+            'mempelaiPria', 'mempelaiWanita', 'tanggalAcara', 'waktuAkad', 
+            'waktuResepsi', 'zonaWaktu', 'namaBank', 'noRekening', 'namaPemilik'
+        ];
+        
+        inputsToListen.forEach(id => {
+            document.getElementById(id).addEventListener('input', updatePreview);
+        });
+
+        // Toggle Listeners
+        ['menuNamaTamu', 'menuCountdown', 'menuRsvp', 'menuUcapan'].forEach(id => {
+            document.getElementById(id).addEventListener('change', updatePreview);
+        });
+
+        // Initialize Live Preview
+        window.addEventListener('DOMContentLoaded', () => {
+            // Set minimum date parameter to today or future date
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('tanggalAcara').setAttribute('min', today);
+            updatePreview();
+        });
+
+        // Formats date visually nicely in Indonesian
+        function formatIndoDate(dateString) {
+            if (!dateString) return "[Tanggal Belum Dipilih]";
+            const date = new Date(dateString);
+            const months = [
+                "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+                "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+            ];
+            return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+        }
+
+        // Build Payload
+        function buildMessage() {
+            const mempelaiPria = document.getElementById('mempelaiPria').value || '[Nama Pria]';
+            const mempelaiWanita = document.getElementById('mempelaiWanita').value || '[Nama Wanita]';
+            const rawTanggal = document.getElementById('tanggalAcara').value;
+            const tanggalStr = formatIndoDate(rawTanggal);
+            const waktuAkad = document.getElementById('waktuAkad').value || '--:--';
+            const waktuResepsi = document.getElementById('waktuResepsi').value || '--:--';
+            const zonaWaktu = document.getElementById('zonaWaktu').value;
+
+            // Features Checks
+            const hasNamaTamu = document.getElementById('menuNamaTamu').checked ? "[AKTIF]" : "[NONAKTIF]";
+            const hasCountdown = document.getElementById('menuCountdown').checked ? "[AKTIF]" : "[NONAKTIF]";
+            const hasRsvp = document.getElementById('menuRsvp').checked ? "[AKTIF]" : "[NONAKTIF]";
+            const hasUcapan = document.getElementById('menuUcapan').checked ? "[AKTIF]" : "[NONAKTIF]";
+
+            // Bank Accounts
+            const namaBank = document.getElementById('namaBank').value || '-';
+            const noRekening = document.getElementById('noRekening').value || '-';
+            const namaPemilik = document.getElementById('namaPemilik').value || '-';
+
+            // Media Files Info Text
+            const heroText = uploadedHero ? `📸 ${uploadedHero.name}` : "[PENDING] (Lampirkan manual)";
+            const backsoundText = uploadedAudio ? `🎵 ${uploadedAudio.name}` : "[PENDING] (Lampirkan manual)";
+            
+            let galleryText = "[PENDING]";
+            if (uploadedGallery.length > 0) {
+                galleryText = uploadedGallery.map((file, i) => `   (${i+1}) 🖼️ ${file.name}`).join('\n');
+            }
+
+            // Constructing WhatsApp raw text format suitable for developer compilation
+            return `*CONFIG: WEDDING DIGITAL CONFIGURATOR*\n` +
+                   `=========================================\n\n` +
+                   `👨‍💼 *PROFIL MEMPELAI:* \n` +
+                   ` • Pria: ${mempelaiPria}\n` +
+                   ` • Wanita: ${mempelaiWanita}\n\n` +
+                   `📅 *JADWAL & ACARA:* \n` +
+                   ` • Tanggal: ${tanggalStr}\n` +
+                   ` • Waktu Akad: ${waktuAkad} ${zonaWaktu}\n` +
+                   ` • Waktu Resepsi: ${waktuResepsi} ${zonaWaktu}\n\n` +
+                   `⚙️ *WIDGET & FEATURE LIST:* \n` +
+                   ` • Halaman Nama Tamu: ${hasNamaTamu}\n` +
+                   ` • Countdown Timer: ${hasCountdown}\n` +
+                   ` • Modul RSVP Kehadiran: ${hasRsvp}\n` +
+                   ` • Kolom Ucapan Tamu: ${hasUcapan}\n\n` +
+                   `📁 *ASSET FILE STATUS:* \n` +
+                   ` • Hero Image: ${heroText}\n` +
+                   ` • Backsound MP3: ${backsoundText}\n` +
+                   ` • Galeri Moment (${uploadedGallery.length}/6):\n${galleryText}\n\n` +
+                   `💳 *METODE KADO DIGITAL:* \n` +
+                   ` • Bank/Platform: ${namaBank}\n` +
+                   ` • No. Rekening: ${noRekening}\n` +
+                   ` • Atas Nama: ${namaPemilik}\n\n` +
+                   `=========================================\n` +
+                   `*Catatan:* Berkas lampiran asli akan saya kirimkan terpisah di chat ini.`;
+        }
+
+        function updatePreview() {
+            const rawMessage = buildMessage();
+            // Convert simple tags formatting into glowing styles for web terminal representation
+            let formattedHtml = rawMessage
+                .replace(/\n/g, '<br>')
+                .replace(/\*(.*?)\*/g, '<span class="text-cyber-blue font-bold tracking-wide">$1</span>')
+                .replace(/ • (.*?)/g, ' <span class="text-cyber-green font-bold">▶</span> <span class="text-slate-300">$1</span>');
+
+            document.getElementById('whatsappPreview').innerHTML = formattedHtml;
+        }
+
+        // Preview Hero image loading
+        function previewHeroImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast("UKURAN FILE HERO MELEBIHI 5MB!");
+                    return;
+                }
+                uploadedHero = file;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('heroPreview').src = e.target.result;
+                    document.getElementById('heroPlaceholder').classList.add('hidden');
+                    document.getElementById('heroPreviewContainer').classList.remove('hidden');
+                    updatePreview();
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeHeroImage(event) {
+            event.stopPropagation();
+            uploadedHero = null;
+            document.getElementById('heroImage').value = '';
+            document.getElementById('heroPlaceholder').classList.remove('hidden');
+            document.getElementById('heroPreviewContainer').classList.add('hidden');
+            updatePreview();
+        }
+
+        // Audio asset simulation
+        function handleAudioUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (file.size > 15 * 1024 * 1024) {
+                    showToast("UKURAN FILE MP3 MELEBIHI 15MB!");
+                    return;
+                }
+                uploadedAudio = file;
+                document.getElementById('audioPlaceholder').classList.add('hidden');
+                document.getElementById('audioName').innerText = file.name;
+                document.getElementById('audioSize').innerText = (file.size / (1024 * 1024)).toFixed(2) + " MB";
+                document.getElementById('audioPreviewContainer').classList.remove('hidden');
+                updatePreview();
+            }
+        }
+
+        function removeAudio(event) {
+            event.stopPropagation();
+            uploadedAudio = null;
+            document.getElementById('backsound').value = '';
+            document.getElementById('audioPlaceholder').classList.remove('hidden');
+            document.getElementById('audioPreviewContainer').classList.add('hidden');
+            updatePreview();
+        }
+
+        // Multi-image gallery handling
+        function handleGalleryUpload(event) {
+            const files = Array.from(event.target.files);
+            const remainingSlots = 6 - uploadedGallery.length;
+            const filesToUpload = files.slice(0, remainingSlots);
+
+            if (files.length > remainingSlots) {
+                showToast("LIMIT GALERI MAKSIMAL 6 ITEM!");
+            }
+
+            filesToUpload.forEach(file => {
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast(`SKIP ${file.name}: MELEBIHI LIMIT 5MB`);
+                    return;
+                }
+                uploadedGallery.push(file);
+                renderGallery();
+            });
+            updatePreview();
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById('galleryGrid');
+            const uploadBtn = document.getElementById('galleryUploadBtn');
+            const counter = document.getElementById('galleryCounter');
+            
+            // Clear current images but keep upload button
+            const items = grid.querySelectorAll('.gallery-item');
+            items.forEach(item => item.remove());
+
+            uploadedGallery.forEach((file, index) => {
+                const reader = new FileReader();
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'gallery-item relative rounded-xl overflow-hidden h-24 border border-slate-800 bg-black/50 group flex items-center justify-center';
+                itemDiv.innerHTML = `
+                    <div class="text-slate-600">
+                        <i class="fa-solid fa-spinner animate-spin"></i>
+                    </div>
+                `;
+
+                grid.insertBefore(itemDiv, uploadBtn);
+
+                reader.onload = function(e) {
+                    itemDiv.innerHTML = `
+                        <img class="w-full h-full object-cover" src="${e.target.result}" alt="Gallery ${index+1}">
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <button type="button" onclick="removeGalleryItem(${index})" class="bg-red-600 text-white rounded-md p-1.5 text-xs hover:bg-red-700 shadow-md">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    `;
+                }
+                reader.readAsDataURL(file);
+            });
+
+            // Toggle visibility of upload box if full
+            if (uploadedGallery.length >= 6) {
+                uploadBtn.classList.add('hidden');
+            } else {
+                uploadBtn.classList.remove('hidden');
+            }
+
+            counter.innerText = `${uploadedGallery.length} / 6 INDEX`;
+        }
+
+        function removeGalleryItem(index) {
+            uploadedGallery.splice(index, 1);
+            renderGallery();
+            updatePreview();
+        }
+
+        function copyFormText() {
+            const message = buildMessage();
+            
+            // Fallback Copy to Clipboard
+            const textarea = document.createElement('textarea');
+            textarea.value = message;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+
+            showToast("PAYLOAD CONFIG BERHASIL DISALIN!");
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('successToast');
+            toast.querySelector('h5').innerText = message;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        function handleSubmit(event) {
+            event.preventDefault();
+
+            const message = buildMessage();
+            const phone = "081779993104"; // Phone number variable
+            let formattedPhone = phone;
+            if (phone.startsWith('0')) {
+                formattedPhone = '62' + phone.substring(1);
+            }
+
+            const encodedText = encodeURIComponent(message);
+            const waUrl = `https://api.whatsapp.com/send?phone=${formattedPhone}&text=${encodedText}`;
+
+            window.open(waUrl, '_blank');
+        }
+    </script>
+</body>
+</html>
